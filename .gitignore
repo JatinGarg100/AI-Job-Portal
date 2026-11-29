@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment files � never commit real secrets
+.env
+server/.env
+client/.env
+
+# Uploaded files
+server/uploads/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Local environment files and secrets
+.env.*
+!.env.example
+!.env.*.example
+
+# Additional uploaded files
+server/src/uploads/
+uploads/
+# Antigravity / local AI tool files
+.bob/
+
+# Project planning documents - do not upload
+*-plan.md
+
+# Local manual testing scripts
+server/src/gemini-test.ts
+server/src/test-analyze-resume.ts
