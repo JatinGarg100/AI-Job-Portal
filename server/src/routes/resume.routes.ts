@@ -1,3 +1,4 @@
+
 import multer from 'multer';
 import { Router, Request, Response, NextFunction } from 'express';
 import { authMiddleware } from '../middleware/auth.middleware.js';
@@ -21,16 +22,34 @@ router.get('/analysis', getAnalysis);
 router.post('/analysis/retry', retryAnalysis);
 
 // Multer error handler — must be the last middleware in this router
-router.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
-    res.status(400).json({ success: false, message: 'File size must not exceed 5 MB' });
-    return;
+router.use(
+  (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    console.error('Resume upload middleware error:', err);
+
+    if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
+      res.status(400).json({
+        success: false,
+        message: 'File size must not exceed 5 MB',
+      });
+      return;
+    }
+
+    if (
+      err instanceof Error &&
+      err.message === 'Only PDF files are accepted'
+    ) {
+      res.status(400).json({
+        success: false,
+        message: 'Only PDF files are accepted',
+      });
+      return;
+    }
+
+    res.status(500).json({
+      success: false,
+      message: err instanceof Error ? err.message : 'Unknown upload error',
+    });
   }
-  if (err instanceof Error && err.message === 'Only PDF files are accepted') {
-    res.status(400).json({ success: false, message: 'Only PDF files are accepted' });
-    return;
-  }
-  res.status(500).json({ success: false, message: 'Upload error' });
-});
+);
 
 export default router;
